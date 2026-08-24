@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="매주 자동번호 100게임을 구매했을 때 로또 1등까지 걸리는 시간을 체험하는 확률 시뮬레이터">
+  <meta name="theme-color" content="#123d32">
+  <title>1등까지 — 로또 6/45 시뮬레이터</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__glow hero__glow--one" aria-hidden="true"></div>
+    <div class="hero__glow hero__glow--two" aria-hidden="true"></div>
+    <div class="shell hero__inner">
+      <div class="topbar">
+        <a class="brand" href="#main" aria-label="로또 시뮬레이터 처음으로">
+          <span class="brand__mark" aria-hidden="true">6/45</span>
+          <span>LOTTO LAB</span>
+        </a>
+        <span class="eyebrow-badge">확률 체험 · 오락용</span>
+      </div>
+
+      <div class="hero__copy">
+        <p class="hero__eyebrow">매주 100게임을 산다면?</p>
+        <h1>1등까지,<br><span>몇 년이 걸릴까요?</span></h1>
+        <p class="hero__description">
+          내 번호를 고르고 시간을 돌려보세요. 매주 서로 다른 자동번호 100게임을 구매해
+          처음 1등이 나오는 순간까지 정확한 확률로 계산합니다.
+        </p>
+      </div>
+
+      <dl class="hero__stats" aria-label="시뮬레이션 기본 조건">
+        <div>
+          <dt>주당 구매</dt>
+          <dd>100게임</dd>
+        </div>
+        <div>
+          <dt>주당 1등 확률</dt>
+          <dd>약 1 / 81,451</dd>
+        </div>
+        <div>
+          <dt>평균 소요 기간</dt>
+          <dd>약 1,566년</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <main class="shell main" id="main">
+    <div class="dashboard-grid">
+      <section class="panel selection-panel" aria-labelledby="selection-title">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">STEP 1</p>
+            <h2 id="selection-title">내 번호 6개 선택</h2>
+          </div>
+          <span class="selection-count"><strong id="selectedCount">0</strong> / 6</span>
+        </div>
+
+        <div class="selected-preview" aria-label="선택한 번호">
+          <span class="selected-preview__label">MY PICK</span>
+          <div class="selected-balls" id="selectedBalls">
+            <span class="empty-selection">아래에서 번호를 선택해 주세요</span>
+          </div>
+        </div>
+
+        <div class="number-grid" id="numberGrid" role="group" aria-label="1부터 45까지 번호 선택"></div>
+        <p class="validation-message" id="selectionMessage" role="alert" aria-live="assertive"></p>
+
+        <div class="selection-note">
+          <span class="selection-note__icon" aria-hidden="true">i</span>
+          <p><strong>내 번호는 비교용입니다.</strong> 실제 당첨 판정은 매주 새로 뽑는 서로 다른 자동번호 100게임으로 진행합니다.</p>
+        </div>
+
+        <div class="selection-actions">
+          <button class="button button--secondary" id="clearButton" type="button" disabled>선택 초기화</button>
+          <button class="button button--primary" id="startButton" type="button" disabled>
+            시뮬레이션 시작
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel simulation-panel" aria-labelledby="simulation-title">
+        <div class="simulation-topline">
+          <div>
+            <p class="step-label">STEP 2</p>
+            <h2 id="simulation-title">1등까지 시간 돌리기</h2>
+          </div>
+          <span class="status-badge status-badge--idle" id="statusBadge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">준비 전</span>
+          </span>
+        </div>
+
+        <div class="simulation-view idle-view" id="idleView">
+          <div class="odds-visual" aria-hidden="true">
+            <span class="odds-visual__overline">매주 1등이 될 확률</span>
+            <strong>1</strong>
+            <span class="odds-visual__line"></span>
+            <strong>81,451</strong>
+          </div>
+          <p>왼쪽에서 번호 6개를 모두 고르면<br>시간 여행을 시작할 수 있어요.</p>
+          <div class="idle-rings" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="simulation-view live-view" id="liveView" hidden>
+          <div class="live-counter">
+            <span class="live-counter__label">현재 시뮬레이션</span>
+            <strong><span id="currentWeek">0</span><small>주차</small></strong>
+            <span class="live-counter__sub" id="elapsedTime">0년 경과</span>
+          </div>
+
+          <dl class="metric-grid">
+            <div class="metric">
+              <dt>누적 구매</dt>
+              <dd id="totalGames">0게임</dd>
+            </div>
+            <div class="metric">
+              <dt>누적 비용</dt>
+              <dd id="totalCost">0원</dd>
+            </div>
+          </dl>
+
+          <div class="draw-card">
+            <div class="draw-card__heading">
+              <div>
+                <span>지금 지나가는 추첨</span>
+                <strong id="drawWeekLabel">0주차</strong>
+              </div>
+              <span class="match-count" id="matchCount">내 번호 0개 일치</span>
+            </div>
+            <div class="draw-balls" id="currentDraw" aria-label="현재 추첨 번호"></div>
+            <p class="draw-caption">빠른 속도에서는 지나가는 회차 중 일부만 화면에 표시됩니다.</p>
+          </div>
+
+          <div class="speed-control">
+            <div class="speed-control__heading">
+              <label for="speedRange">진행 속도</label>
+              <output for="speedRange" id="speedOutput">10,000주 / 초</output>
+            </div>
+            <input id="speedRange" type="range" min="3" max="6" step="0.1" value="4" aria-describedby="speedHint">
+            <div class="speed-scale" id="speedHint" aria-hidden="true">
+              <span>1천</span><span>1만</span><span>10만</span><span>100만 주/초</span>
+            </div>
+          </div>
+
+          <div class="simulation-actions">
+            <button class="button button--secondary" id="pauseButton" type="button">일시정지</button>
+            <button class="button button--ghost" id="restartButton" type="button">처음부터 다시</button>
+          </div>
+        </div>
+
+        <div class="simulation-view result-view" id="resultView" hidden>
+          <div class="celebration" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="result-kicker">FIRST PRIZE!</p>
+          <h3>드디어 1등입니다</h3>
+          <p class="result-week"><strong id="resultWeek">0</strong>주 만에 당첨</p>
+
+          <div class="winning-ticket">
+            <div class="winning-ticket__heading">
+              <span>100게임 중 당첨 자동번호</span>
+              <strong id="winningTicketIndex">#00</strong>
+            </div>
+            <div class="draw-balls draw-balls--winning" id="winningDraw" aria-label="1등 당첨 번호"></div>
+          </div>
+
+          <dl class="result-metrics">
+            <div>
+              <dt>걸린 기간</dt>
+              <dd id="resultDuration">0년</dd>
+            </div>
+            <div>
+              <dt>총 구매</dt>
+              <dd id="resultGames">0게임</dd>
+            </div>
+            <div>
+              <dt>총 비용</dt>
+              <dd id="resultCost">0원</dd>
+            </div>
+            <div>
+              <dt>내 번호 일치</dt>
+              <dd id="resultMatches">0개</dd>
+            </div>
+          </dl>
+
+          <div class="result-actions">
+            <button class="button button--primary" id="againButton" type="button">같은 번호로 다시</button>
+            <button class="button button--secondary" id="editButton" type="button">번호 다시 고르기</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="method-note" aria-labelledby="method-title">
+      <span class="method-note__mark" aria-hidden="true">∑</span>
+      <div>
+        <h2 id="method-title">어떻게 계산하나요?</h2>
+        <p>
+          6/45의 전체 조합은 8,145,060개입니다. 서로 다른 자동번호 100게임의 주당 확률인
+          <strong>100 / 8,145,060</strong>을 기하분포로 계산해 최초 당첨 주차를 뽑습니다.
+          실제 회차를 수백만 번 생성하는 것과 같은 확률이지만 브라우저는 멈추지 않습니다.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer shell">
+    <p>본 서비스는 확률 체험을 위한 오락용 시뮬레이터이며 실제 당첨을 보장하지 않습니다.</p>
+    <p>LOTTO 6/45 LAB</p>
+  </footer>
+
+  <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
